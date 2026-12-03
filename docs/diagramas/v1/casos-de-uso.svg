@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="700" viewBox="0 0 1180 700" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <marker id="seta-aberta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#334155" stroke-width="1.5"/>
+    </marker>
+    <marker id="triangulo" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" orient="auto-start-reverse">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+    </marker>
+    <style>
+      .caso { font-size: 13px; text-anchor: middle; fill: #0f172a; }
+      .ator { font-size: 14px; font-weight: 600; text-anchor: middle; fill: #0f172a; }
+      .estereotipo { font-size: 11.5px; font-style: italic; text-anchor: middle; fill: #475569; }
+      .titulo { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .sistema { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #1d4ed8; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <text x="24" y="34" class="titulo">Diagrama de Casos de Uso — v1 (análise inicial)</text>
+  <rect x="280" y="60" width="630" height="620" rx="14" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+  <text x="595" y="86" class="sistema">Sistema de Matrículas</text>
+  <path d="M170,285 L158,210" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#triangulo)"/>
+  <path d="M110,515 L144,210" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#triangulo)"/>
+  <path d="M1060,295 L1060,48 L150,48 L150,104" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#triangulo)"/>
+  <line x1="174" y1="145" x2="302" y2="145" stroke="#334155" stroke-width="1.4"/>
+  <line x1="194" y1="325" x2="302" y2="290" stroke="#334155" stroke-width="1.4"/>
+  <line x1="194" y1="325" x2="302" y2="370" stroke="#334155" stroke-width="1.4"/>
+  <line x1="134" y1="555" x2="302" y2="560" stroke="#334155" stroke-width="1.4"/>
+  <line x1="1036" y1="335" x2="888" y2="220" stroke="#334155" stroke-width="1.4"/>
+  <line x1="1036" y1="335" x2="888" y2="300" stroke="#334155" stroke-width="1.4"/>
+  <line x1="1036" y1="335" x2="888" y2="380" stroke="#334155" stroke-width="1.4"/>
+  <line x1="1036" y1="335" x2="888" y2="460" stroke="#334155" stroke-width="1.4"/>
+  <line x1="1036" y1="585" x2="888" y2="590" stroke="#334155" stroke-width="1.4"/>
+  <path d="M578,290 L595,290 L595,590 L611,590" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#seta-aberta)"/><text x="590" y="470" class="estereotipo" transform="rotate(-90 590 470)">«include»</text>
+  <ellipse cx="440" cy="145" rx="138" ry="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/><text x="440" y="150" class="caso">Efetuar login</text>
+  <ellipse cx="440" cy="290" rx="138" ry="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/><text x="440" y="295" class="caso">Matricular-se em disciplinas</text>
+  <ellipse cx="440" cy="370" rx="138" ry="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/><text x="440" y="375" class="caso">Cancelar matrícula</text>
+  <ellipse cx="440" cy="560" rx="138" ry="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/><text x="440" y="557.5" class="caso">Consultar alunos</text><text x="440" y="572.5" class="caso">matriculados</text>
+  <ellipse cx="750" cy="220" rx="138" ry="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/><text x="750" y="225" class="caso">Gerar currículo do semestre</text>
+  <ellipse cx="750" cy="300" rx="138" ry="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/><text x="750" y="305" class="caso">Manter disciplinas</text>
+  <ellipse cx="750" cy="380" rx="138" ry="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/><text x="750" y="385" class="caso">Manter professores</text>
+  <ellipse cx="750" cy="460" rx="138" ry="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/><text x="750" y="465" class="caso">Manter alunos</text>
+  <ellipse cx="750" cy="590" rx="138" ry="28" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/><text x="750" y="595" class="caso">Notificar cobrança</text>
+  
+    <circle cx="150" cy="116" r="11" fill="#fff" stroke="#334155" stroke-width="2"/>
+    <line x1="150" y1="127" x2="150" y2="156" stroke="#334155" stroke-width="2"/>
+    <line x1="132" y1="137" x2="168" y2="137" stroke="#334155" stroke-width="2"/>
+    <line x1="150" y1="156" x2="135" y2="180" stroke="#334155" stroke-width="2"/>
+    <line x1="150" y1="156" x2="165" y2="180" stroke="#334155" stroke-width="2"/><text x="150" y="200" class="ator">Usuário</text>
+  
+    <circle cx="170" cy="296" r="11" fill="#fff" stroke="#334155" stroke-width="2"/>
+    <line x1="170" y1="307" x2="170" y2="336" stroke="#334155" stroke-width="2"/>
+    <line x1="152" y1="317" x2="188" y2="317" stroke="#334155" stroke-width="2"/>
+    <line x1="170" y1="336" x2="155" y2="360" stroke="#334155" stroke-width="2"/>
+    <line x1="170" y1="336" x2="185" y2="360" stroke="#334155" stroke-width="2"/><text x="170" y="380" class="ator">Aluno</text>
+  
+    <circle cx="110" cy="526" r="11" fill="#fff" stroke="#334155" stroke-width="2"/>
+    <line x1="110" y1="537" x2="110" y2="566" stroke="#334155" stroke-width="2"/>
+    <line x1="92" y1="547" x2="128" y2="547" stroke="#334155" stroke-width="2"/>
+    <line x1="110" y1="566" x2="95" y2="590" stroke="#334155" stroke-width="2"/>
+    <line x1="110" y1="566" x2="125" y2="590" stroke="#334155" stroke-width="2"/><text x="110" y="610" class="ator">Professor</text>
+  
+    <circle cx="1060" cy="306" r="11" fill="#fff" stroke="#334155" stroke-width="2"/>
+    <line x1="1060" y1="317" x2="1060" y2="346" stroke="#334155" stroke-width="2"/>
+    <line x1="1042" y1="327" x2="1078" y2="327" stroke="#334155" stroke-width="2"/>
+    <line x1="1060" y1="346" x2="1045" y2="370" stroke="#334155" stroke-width="2"/>
+    <line x1="1060" y1="346" x2="1075" y2="370" stroke="#334155" stroke-width="2"/><text x="1060" y="390" class="ator">Secretaria</text>
+  
+    <circle cx="1060" cy="556" r="11" fill="#fff" stroke="#334155" stroke-width="2"/>
+    <line x1="1060" y1="567" x2="1060" y2="596" stroke="#334155" stroke-width="2"/>
+    <line x1="1042" y1="577" x2="1078" y2="577" stroke="#334155" stroke-width="2"/>
+    <line x1="1060" y1="596" x2="1045" y2="620" stroke="#334155" stroke-width="2"/>
+    <line x1="1060" y1="596" x2="1075" y2="620" stroke="#334155" stroke-width="2"/><text x="1060" y="640" class="estereotipo">«sistema»</text><text x="1060" y="656" class="ator">Sistema de Cobranças</text>
+</svg>

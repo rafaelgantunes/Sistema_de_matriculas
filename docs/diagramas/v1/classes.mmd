@@ -1,0 +1,65 @@
+---
+title: Diagrama de Classes (v1 - modelo de análise inicial)
+---
+classDiagram
+    direction TB
+
+    class Usuario {
+        <<abstract>>
+        -String nome
+        -String login
+        -String senha
+        +autenticar(String login, String senha) boolean
+    }
+    class Aluno {
+        -String matricula
+        +matricular(Disciplina d, boolean obrigatoria) void
+        +cancelarMatricula(Disciplina d) void
+    }
+    class Professor {
+        +listarAlunos(Disciplina d) List~Aluno~
+    }
+    class Secretaria {
+        +gerarCurriculo(String semestre) Curriculo
+        +manterDisciplina() void
+        +manterProfessor() void
+        +manterAluno() void
+    }
+
+    class Curso {
+        -String nome
+        -int creditos
+    }
+    class Disciplina {
+        -String nome
+        -int creditos
+        -boolean ativa
+        -int qtdAlunos
+        +estaLotada() boolean
+        +verificarAtivacao() void
+    }
+    class Curriculo {
+        -String semestre
+        -Date inicioMatriculas
+        -Date fimMatriculas
+    }
+    class Matricula {
+        -Date data
+        -boolean obrigatoria
+    }
+    class SistemaCobrancas {
+        <<externo>>
+        +notificar(Aluno a, List~Disciplina~ disciplinas) void
+    }
+
+    Usuario <|-- Aluno
+    Usuario <|-- Professor
+    Usuario <|-- Secretaria
+
+    Curso "1" o-- "*" Disciplina
+    Curriculo "1" o-- "*" Disciplina
+    Professor "1" -- "*" Disciplina : leciona
+    Aluno "1" -- "*" Matricula
+    Matricula "*" -- "1" Disciplina
+    Secretaria ..> Curriculo : gera
+    Matricula ..> SistemaCobrancas : notifica
