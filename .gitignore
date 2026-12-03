@@ -1,0 +1,19 @@
+# Dependências e builds
+node_modules/
+dist/
+target/
+
+# Variáveis de ambiente (nunca versionar credenciais do MongoDB Atlas)
+.env
+.env.local
+.env.*.local
+
+# IDEs e SO
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

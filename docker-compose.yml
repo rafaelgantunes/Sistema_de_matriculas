@@ -1,0 +1,13 @@
+# Opcional: MongoDB local para desenvolvimento/testes sem o Atlas.
+# Uso: docker compose up -d   (o back-end usa mongodb://localhost:27017 quando MONGODB_URI não está definida)
+services:
+  mongo:
+    image: mongo:8
+    container_name: sistema-matriculas-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:
