@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1040" viewBox="0 0 1280 1040" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#334155" stroke-width="1.6"/>
+    </marker>
+    <style>
+      .titulo { font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .nome { font-size: 14px; font-weight: 700; fill: #1d4ed8; }
+      .classe { font-size: 12.5px; fill: #0f172a; }
+      .externo { font-size: 14px; font-weight: 700; fill: #334155; }
+      .legenda { font-size: 12px; fill: #475569; }
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#fff"/>
+  <text x="24" y="32" class="titulo">Diagrama de Pacotes — back-end (v3)</text>
+  <rect x="20" y="70" width="190" height="24" fill="#f8fafc" stroke="#334155" stroke-width="1.3"/>
+  <text x="30" y="87" class="externo">br.pucminas.matriculas</text>
+  <rect x="20" y="94" width="1240" height="890" fill="#f8fafc" stroke="#334155" stroke-width="1.3"/>
+  <path d="M640.0,360.0 L640.0,450.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M470.0,260.0 L390.0,260.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M495.2,450.0 L364.8,360.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M640.0,650.0 L640.0,740.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M784.8,650.0 L915.2,740.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M495.2,650.0 L364.8,740.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M470.0,550.0 L390.0,550.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M784.8,450.0 L915.2,360.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M1060.0,450.0 L1060.0,360.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M890.0,550.0 L810.0,550.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M1060.0,650.0 L1060.0,740.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M915.2,650.0 L784.8,740.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M890.0,840.0 L810.0,840.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M390.0,840.0 L470.0,840.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M220.0,940.0 L220.0,970.0 L1060.0,970.0 L1060.0,940.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M495.2,740.0 L364.8,650.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  <path d="M220.0,450.0 L220.0,360.0" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="7 4" marker-end="url(#seta)"/>
+  
+  <rect x="50" y="134" width="130" height="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="62" y="152" class="nome">dto</text>
+  <rect x="50" y="160" width="340" height="200" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="64" y="214" class="classe">LoginRequest · LoginResponse · UsuarioResponse</text><text x="64" y="233" class="classe">AlunoRequest/Response · ProfessorRequest/Response</text><text x="64" y="252" class="classe">SecretarioRequest/Response · CursoRequest</text><text x="64" y="271" class="classe">DisciplinaRequest · CurriculoRequest</text><text x="64" y="290" class="classe">OfertaRequest/Response · MatriculaRequest/Response</text><text x="64" y="309" class="classe">AlunoMatriculadoResponse · CobrancaResponse</text><text x="64" y="328" class="classe">EncerramentoResponse · ErroResponse</text>
+
+  <rect x="470" y="134" width="130" height="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="482" y="152" class="nome">controller</text>
+  <rect x="470" y="160" width="340" height="200" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="484" y="214" class="classe">AuthController · AlunoController</text><text x="484" y="233" class="classe">ProfessorController · SecretarioController</text><text x="484" y="252" class="classe">CursoController · DisciplinaController</text><text x="484" y="271" class="classe">CurriculoController · OfertaController</text><text x="484" y="290" class="classe">MatriculaController · CobrancaController</text>
+
+  <rect x="890" y="134" width="130" height="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="902" y="152" class="nome">security</text>
+  <rect x="890" y="160" width="340" height="200" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="904" y="214" class="classe">TokenService (JWT HS256)</text>
+
+  <rect x="50" y="424" width="130" height="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="62" y="442" class="nome">exception</text>
+  <rect x="50" y="450" width="340" height="200" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="64" y="504" class="classe">RegraNegocioException</text><text x="64" y="523" class="classe">RecursoNaoEncontradoException</text><text x="64" y="542" class="classe">CredenciaisInvalidasException</text><text x="64" y="561" class="classe">GlobalExceptionHandler</text>
+
+  <rect x="470" y="424" width="130" height="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="482" y="442" class="nome">service</text>
+  <rect x="470" y="450" width="340" height="200" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="484" y="504" class="classe">AuthService · UsuarioService</text><text x="484" y="523" class="classe">AlunoService · ProfessorService · SecretarioService</text><text x="484" y="542" class="classe">CursoService · DisciplinaService</text><text x="484" y="561" class="classe">CurriculoService · MatriculaService</text><text x="484" y="580" class="classe">CobrancaService · OfertaAssembler</text><text x="484" y="599" class="classe">EncerramentoAutomatico (@Scheduled)</text>
+
+  <rect x="890" y="424" width="130" height="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="902" y="442" class="nome">config</text>
+  <rect x="890" y="450" width="340" height="200" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="904" y="504" class="classe">SecurityConfig</text><text x="904" y="523" class="classe">DataSeeder</text>
+
+  <rect x="50" y="714" width="130" height="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="62" y="732" class="nome">integration</text>
+  <rect x="50" y="740" width="340" height="200" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="64" y="794" class="classe">«interface» SistemaCobrancas</text><text x="64" y="813" class="classe">SistemaCobrancasSimulado</text>
+
+  <rect x="470" y="714" width="130" height="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="482" y="732" class="nome">model</text>
+  <rect x="470" y="740" width="340" height="200" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="484" y="794" class="classe">Usuario · Aluno · Professor · Secretario</text><text x="484" y="813" class="classe">Curso · Disciplina</text><text x="484" y="832" class="classe">Curriculo · PeriodoMatricula · Oferta</text><text x="484" y="851" class="classe">Matricula · Cobranca · ItemCobranca</text><text x="484" y="870" class="classe">Perfil · StatusCurriculo · StatusOferta</text><text x="484" y="889" class="classe">TipoMatricula · StatusMatricula</text>
+
+  <rect x="890" y="714" width="130" height="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="902" y="732" class="nome">repository</text>
+  <rect x="890" y="740" width="340" height="200" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="904" y="794" class="classe">AlunoRepository · ProfessorRepository</text><text x="904" y="813" class="classe">SecretarioRepository · CursoRepository</text><text x="904" y="832" class="classe">DisciplinaRepository · CurriculoRepository</text><text x="904" y="851" class="classe">OfertaRepository · MatriculaRepository</text><text x="904" y="870" class="classe">CobrancaRepository</text><text x="904" y="889" class="classe">(Spring Data MongoDB)</text>
+  <text x="24" y="1016" class="legenda">Seta tracejada = dependência «use» (o pacote de origem usa classes do pacote de destino). Camadas: controller → service → model/repository; integration isola o Sistema de Cobranças externo.</text>
+</svg>

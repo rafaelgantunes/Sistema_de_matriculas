@@ -139,6 +139,68 @@ gerar({
 })
 
 // ---------------------------------------------------------------------------
+// v3 — revisão: alternativas, curso do aluno, encerramento automático, usuários da secretaria
+// ---------------------------------------------------------------------------
+{
+  const LX3 = 495
+  const RX3 = 820
+  const CANAL3 = 657
+  gerar({
+    arquivo: 'v3/casos-de-uso.svg',
+    titulo: 'Diagrama de Casos de Uso — v3 (revisado)',
+    largura: 1300,
+    altura: 1110,
+    sistema: { x: 330, y: 60, w: 650, h: 1030 },
+    atores: [
+      { id: 'usuario', nome: 'Usuário', x: 160, y: 150 },
+      { id: 'aluno', nome: 'Aluno', x: 180, y: 420 },
+      { id: 'professor', nome: 'Professor', x: 120, y: 860 },
+      { id: 'tempo', nome: 'Tempo', estereotipo: 'sistema', x: 1150, y: 200 },
+      { id: 'secretaria', nome: 'Secretaria', x: 1150, y: 560 },
+      { id: 'cobrancas', nome: 'Sistema de Cobranças', estereotipo: 'sistema', x: 1150, y: 975 },
+    ],
+    casos: [
+      { id: 'login', nome: 'UC01 Efetuar login', x: LX3, y: 145 },
+      { id: 'ofertas', nome: 'UC02 Consultar disciplinas\nofertadas do seu curso', x: LX3, y: 290 },
+      { id: 'matricular', nome: 'UC03 Matricular-se (4 de 1ª opção\n+ 2 alternativas)', x: LX3, y: 375 },
+      { id: 'cancelar', nome: 'UC04 Cancelar matrícula', x: LX3, y: 460 },
+      { id: 'minhas', nome: 'UC05 Consultar matrículas\ne cobranças', x: LX3, y: 545 },
+      { id: 'alunos', nome: 'UC06 Consultar alunos\nmatriculados por disciplina', x: LX3, y: 860 },
+      { id: 'encerrar', nome: 'UC09 Encerrar período (ativar/\ncancelar disciplinas, alternativas)', x: RX3, y: 210 },
+      { id: 'curriculo', nome: 'UC07 Gerar currículo do\nsemestre (ofertas)', x: RX3, y: 292 },
+      { id: 'abrir', nome: 'UC08 Abrir período de matrículas', x: RX3, y: 374 },
+      { id: 'manterAlunos', nome: 'UC11 Manter alunos', x: RX3, y: 456 },
+      { id: 'manterProf', nome: 'UC12 Manter professores', x: RX3, y: 538 },
+      { id: 'manterCursos', nome: 'UC13 Manter cursos', x: RX3, y: 620 },
+      { id: 'manterDisc', nome: 'UC14 Manter disciplinas', x: RX3, y: 702 },
+      { id: 'manterSec', nome: 'UC16 Manter usuários\nda secretaria', x: RX3, y: 784 },
+      { id: 'cobrancasSec', nome: 'UC15 Consultar cobranças', x: RX3, y: 866 },
+      { id: 'notificar', nome: 'UC10 Notificar Sistema\nde Cobranças', x: RX3, y: 975 },
+    ],
+    generalizacoes: [
+      [[180, 375], [168, 210]],
+      [[120, 815], [154, 210]],
+      [[1150, 515], [1150, 480], [1250, 480], [1250, 48], [160, 48], [160, 104]],
+    ],
+    associacoes: [
+      ['usuario', 'login'],
+      ['aluno', 'ofertas'], ['aluno', 'matricular'], ['aluno', 'cancelar'], ['aluno', 'minhas'],
+      ['professor', 'alunos'],
+      ['tempo', 'encerrar'],
+      ['secretaria', 'encerrar'], ['secretaria', 'curriculo'], ['secretaria', 'abrir'],
+      ['secretaria', 'manterAlunos'], ['secretaria', 'manterProf'], ['secretaria', 'manterCursos'],
+      ['secretaria', 'manterDisc'], ['secretaria', 'manterSec'], ['secretaria', 'cobrancasSec'],
+      ['cobrancas', 'notificar'],
+    ],
+    dependencias: [
+      { pontos: [[LX3 + RX, 375], [CANAL3, 375], [CANAL3, 975], [RX3 - RX - 1, 975]], rotulo: 'include', posRotulo: [CANAL3 - 5, 720], vertical: true },
+      { pontos: [[LX3 + RX, 460], [CANAL3, 460], [CANAL3, 975], [RX3 - RX - 1, 975]] },
+      { pontos: [[RX3 - RX, 210], [CANAL3, 210], [CANAL3, 975], [RX3 - RX - 1, 975]] },
+    ],
+  })
+}
+
+// ---------------------------------------------------------------------------
 // v2 — versão revisada e implementada
 // ---------------------------------------------------------------------------
 const LX = 495 // coluna de casos de uso do aluno/professor

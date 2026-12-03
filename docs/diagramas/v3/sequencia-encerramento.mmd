@@ -1,0 +1,49 @@
+---
+title: Sequência - Encerramento do período de matrículas (secretaria ou automático)
+---
+sequenceDiagram
+    autonumber
+    actor Sec as Secretaria
+    participant Ag as EncerramentoAutomatico
+    participant C as CurriculoController
+    participant S as CurriculoService
+    participant Cur as Curriculo
+    participant O as Oferta
+    participant M as Matricula
+    participant R as Repositórios (MongoDB)
+    participant MS as MatriculaService
+    participant SC as SistemaCobrancas
+
+    alt manual
+        Sec->>C: POST /api/curriculos/{id}/encerrar-matriculas
+        C->>S: encerrarMatriculas(id)
+    else automático (@Scheduled, após a data de fim)
+        Ag->>S: listarComPeriodoExpirado(hoje)
+        Ag->>S: encerrarMatriculas(id)
+    end
+    S->>Cur: encerrarMatriculas()
+    S->>R: ofertas do currículo
+    loop cada oferta
+        S->>O: consolidar()
+        alt totalMatriculados >= 3
+            Note over O: status = ATIVA (vai ocorrer)
+        else menos de 3 alunos
+            Note over O: status = CANCELADA
+            S->>M: cancelarPorDisciplinaCancelada() nas 1ª opções da oferta
+        end
+    end
+    S->>R: alternativas em RESERVA, por ordem de inscrição
+    loop cada alternativa
+        alt aluno perdeu uma 1ª opção e a oferta está ATIVA com vaga
+            S->>O: alocarAlternativa()
+            S->>M: efetivarAlternativa()
+        else
+            S->>M: descartarAlternativa()
+        end
+    end
+    S->>R: salva ofertas, matrículas e currículo
+    loop cada aluno afetado
+        S->>MS: notificarSistemaCobrancas(aluno, curriculo)
+        MS->>SC: notificarInscricao(...) com as disciplinas que o aluno vai cursar
+    end
+    S-->>C: EncerramentoResponse (ativas, canceladas, alternativas utilizadas/não utilizadas)

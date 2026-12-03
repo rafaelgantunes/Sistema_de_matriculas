@@ -7,12 +7,35 @@ feitas para o funcionamento adequado do software, comparando o modelo inicial co
 |---|---|---|---|
 | **v1** | [`diagramas/v1`](diagramas/v1) | Casos de uso e diagrama de classes de **análise** | Modelo de Análise (a partir da descrição do Product Owner) |
 | **v2** | [`diagramas/v2`](diagramas/v2) | Casos de uso, diagrama de classes de **projeto**, arquitetura e sequências | Projeto Estrutural + Implementação do protótipo |
+| **v3** | [`diagramas/v3`](diagramas/v3) | Casos de uso, classes, **diagrama de pacotes UML**, arquitetura e sequências revisados | Revisão do protótipo frente ao enunciado (versão atual) |
 
 > Os diagramas de classes, arquitetura e sequência estão em [Mermaid](https://mermaid.js.org/) (`.mmd`) e
 > foram exportados para `.svg`/`.png`. Os diagramas de casos de uso (notação UML com atores e elipses) são
 > gerados por [`diagramas/gerar-casos-de-uso.mjs`](diagramas/gerar-casos-de-uso.mjs) (`node docs/diagramas/gerar-casos-de-uso.mjs`).
-> Para registrar uma nova versão (ex.: após o feedback em aula), copie a pasta `v2` para `v3`, altere e
+> O diagrama de pacotes é gerado por [`diagramas/gerar-pacotes.mjs`](diagramas/gerar-pacotes.mjs).
+> Para registrar uma nova versão (ex.: após o feedback em aula), copie a pasta `v3` para `v4`, altere e
 > acrescente uma linha nas tabelas deste documento.
+
+---
+
+## v2 → v3: Revisão frente ao enunciado
+
+| # | Problema encontrado na v2 | Correção na v3 | Onde |
+|---|---|---|---|
+| 1 | As **alternativas** eram matrículas comuns: ocupavam vaga e eram cobradas. O enunciado fala em "4 disciplinas como **1ª opção** e mais 2 outras **alternativas**", ou seja, opções de reserva. | A alternativa nasce em **RESERVA** (não ocupa vaga nem é cobrada). No encerramento do período, cada alternativa substitui uma 1ª opção do aluno cuja disciplina foi cancelada, se a disciplina alternativa estiver ativa e com vaga; as demais ficam como **ALTERNATIVA_NAO_UTILIZADA**. | `StatusMatricula`, `TipoMatricula.statusInicial()`, `Matricula.efetivarAlternativa()/descartarAlternativa()`, `Oferta.alocarAlternativa()`, `CurriculoService.encerrarMatriculas()` |
+| 2 | O curso tinha disciplinas, mas isso não influenciava a matrícula (o aluno podia se matricular em disciplina de outro curso). | O aluno só vê e só se matricula em disciplinas do **seu curso**. | `MatriculaService.listarOfertasDisponiveis()` e `matricular()` |
+| 3 | O enunciado diz que a disciplina é ativada/cancelada "**no final do período de matrículas**", mas o encerramento dependia de a secretaria clicar no botão. | Novo componente **`EncerramentoAutomatico`** (`@Scheduled`): ao iniciar e a cada hora, encerra os currículos cuja data de fim já passou. A secretaria ainda pode encerrar manualmente. No caso de uso, o ator **Tempo** «sistema» dispara o UC09. | `EncerramentoAutomatico`, `Curriculo.periodoExpirado()` |
+| 4 | Rota inexistente, método HTTP errado e conteúdo não-JSON retornavam **500** (erro interno). | Retornam **404**, **405** e **415** com mensagem em português. | `GlobalExceptionHandler` |
+| 5 | Não havia como cadastrar novos usuários da secretaria (só o usuário da carga inicial). | Novo **UC16 Manter usuários da secretaria** (não permite excluir a si mesmo nem o último usuário). | `SecretarioService`, `SecretarioController`, aba "Usuários da secretaria" |
+| 6 | O modelo de arquitetura era só um fluxograma (sem notação UML). | Novo **diagrama de pacotes UML** com as dependências reais entre os pacotes do back-end; o fluxograma ficou como visão geral. | `diagramas/v3/pacotes.svg` |
+
+**Diagrama de classes (v2 → v3):** `StatusMatricula` ganhou `RESERVA` e `ALTERNATIVA_NAO_UTILIZADA`;
+`TipoMatricula` ganhou `statusInicial()`; `Matricula` ganhou `VIGENTES`, `isVigente()`, `efetivarAlternativa()` e
+`descartarAlternativa()`; `Oferta` ganhou `aceitaAlternativas()`, `possuiVagaParaAlternativa()` e `alocarAlternativa()`;
+`Curriculo` ganhou `periodoExpirado(hoje)`.
+
+**Casos de uso (v2 → v3):** UC02 passa a considerar o curso do aluno; UC03 explicita "4 de 1ª opção + 2 alternativas";
+UC09 também é disparado pelo ator **Tempo**; novo UC16 Manter usuários da secretaria.
 
 ---
 

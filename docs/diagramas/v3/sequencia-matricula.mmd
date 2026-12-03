@@ -1,0 +1,43 @@
+---
+title: Sequência - Aluno realiza matrícula (1ª opção ou alternativa)
+---
+sequenceDiagram
+    autonumber
+    actor Aluno
+    participant UI as AlunoPage (React)
+    participant C as MatriculaController
+    participant S as MatriculaService
+    participant Cur as Curriculo
+    participant O as Oferta
+    participant R as Repositórios (MongoDB)
+    participant SC as SistemaCobrancas
+
+    Aluno->>UI: escolhe disciplina do seu curso e o tipo (1ª opção / alternativa)
+    UI->>C: POST /api/matriculas {ofertaId, tipo} + JWT
+    C->>S: matricular(alunoId, request)
+    S->>R: busca Aluno, Curso, Oferta e Curriculo
+    S->>Cur: permiteMatricula(hoje)
+    alt período fechado
+        S-->>UI: 422 "período de matrículas não está aberto"
+    end
+    alt disciplina fora do curso do aluno
+        S-->>UI: 422 "disciplina não faz parte do curso"
+    end
+    S->>R: existe matrícula vigente nesta oferta? conta matrículas vigentes do tipo
+    alt duplicada ou limite (4 de 1ª opção / 2 alternativas) atingido
+        S-->>UI: 422 com a regra violada
+    end
+    alt tipo = OBRIGATORIA (1ª opção)
+        S->>O: registrarMatricula()
+        Note over O: total++, ao chegar a 60 → LOTADA<br/>(se já lotada → RegraNegocioException)
+        S->>R: save(oferta) — @Version evita estouro concorrente
+    else tipo = OPTATIVA (alternativa)
+        S->>O: aceitaAlternativas()
+        Note over O: não ocupa vaga, fica em RESERVA<br/>até o encerramento do período
+    end
+    S->>R: save(new Matricula(tipo.statusInicial()))
+    S->>SC: notificarInscricao(aluno, curriculo, disciplinas ATIVAS)
+    SC->>R: atualiza Cobranca do aluno no semestre
+    S-->>C: MatriculaResponse
+    C-->>UI: 201 Created
+    UI-->>Aluno: confirmação + cobrança atualizada

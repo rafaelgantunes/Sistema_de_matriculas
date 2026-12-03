@@ -1,0 +1,187 @@
+---
+title: Diagrama de Classes (v3 - revisado, alinhado ao código)
+---
+classDiagram
+    direction TB
+
+    class Usuario {
+        <<abstract>>
+        #String id
+        #String nome
+        #String email
+        #String login
+        #String senha
+        +getPerfil()* Perfil
+        +validarSenha(String senhaInformada, PasswordEncoder encoder) boolean
+        +alterarSenha(String novaSenha, PasswordEncoder encoder) void
+    }
+    class Aluno {
+        -String matricula
+        -String cursoId
+        +getPerfil() Perfil
+    }
+    class Professor {
+        -String departamento
+        +getPerfil() Perfil
+    }
+    class Secretario {
+        +getPerfil() Perfil
+    }
+    class Perfil {
+        <<enumeration>>
+        ALUNO
+        PROFESSOR
+        SECRETARIA
+    }
+
+    class Curso {
+        -String id
+        -String nome
+        -int creditos
+        -List~String~ disciplinaIds
+        +adicionarDisciplina(String disciplinaId) void
+        +removerDisciplina(String disciplinaId) void
+    }
+    class Disciplina {
+        -String id
+        -String codigo
+        -String nome
+        -int creditos
+        -BigDecimal valor
+    }
+
+    class Curriculo {
+        -String id
+        -String semestre
+        -PeriodoMatricula periodoMatricula
+        -StatusCurriculo status
+        +abrirMatriculas() void
+        +encerrarMatriculas() void
+        +permiteMatricula(LocalDate hoje) boolean
+        +periodoExpirado(LocalDate hoje) boolean
+        +permiteAlterarOfertas() boolean
+    }
+    class PeriodoMatricula {
+        -LocalDate dataInicio
+        -LocalDate dataFim
+        +contem(LocalDate data) boolean
+    }
+    class StatusCurriculo {
+        <<enumeration>>
+        EM_ELABORACAO
+        MATRICULAS_ABERTAS
+        MATRICULAS_ENCERRADAS
+    }
+
+    class Oferta {
+        +int MAX_ALUNOS = 60$
+        +int MIN_ALUNOS = 3$
+        -String id
+        -String curriculoId
+        -String disciplinaId
+        -String professorId
+        -StatusOferta status
+        -int totalMatriculados
+        -Long versao
+        +aceitaMatriculas() boolean
+        +getVagasRestantes() int
+        +registrarMatricula() void
+        +removerMatricula() void
+        +consolidar() void
+        +aceitaAlternativas() boolean
+        +possuiVagaParaAlternativa() boolean
+        +alocarAlternativa() void
+    }
+    class StatusOferta {
+        <<enumeration>>
+        ABERTA
+        LOTADA
+        ATIVA
+        CANCELADA
+    }
+
+    class Matricula {
+        +List~StatusMatricula~ VIGENTES$
+        -String id
+        -String alunoId
+        -String ofertaId
+        -String curriculoId
+        -TipoMatricula tipo
+        -StatusMatricula status
+        -LocalDateTime dataMatricula
+        -LocalDateTime dataCancelamento
+        +isAtiva() boolean
+        +isVigente() boolean
+        +cancelar() void
+        +cancelarPorDisciplinaCancelada() void
+        +efetivarAlternativa() void
+        +descartarAlternativa() void
+    }
+    class TipoMatricula {
+        <<enumeration>>
+        OBRIGATORIA = 4
+        OPTATIVA = 2
+        -int limitePorSemestre
+        +getLimitePorSemestre() int
+        +statusInicial() StatusMatricula
+    }
+    class StatusMatricula {
+        <<enumeration>>
+        ATIVA
+        RESERVA
+        CANCELADA
+        DISCIPLINA_CANCELADA
+        ALTERNATIVA_NAO_UTILIZADA
+    }
+
+    class Cobranca {
+        -String id
+        -String alunoId
+        -String curriculoId
+        -String semestre
+        -List~ItemCobranca~ itens
+        -BigDecimal valorTotal
+        -LocalDateTime dataAtualizacao
+        +atualizarItens(List~ItemCobranca~ novosItens) void
+    }
+    class ItemCobranca {
+        <<record>>
+        String disciplinaId
+        String codigo
+        String nome
+        int creditos
+        BigDecimal valor
+    }
+    class SistemaCobrancas {
+        <<interface>>
+        +notificarInscricao(Aluno aluno, Curriculo curriculo, List~ItemCobranca~ disciplinas) void
+    }
+    class SistemaCobrancasSimulado {
+        +notificarInscricao(Aluno aluno, Curriculo curriculo, List~ItemCobranca~ disciplinas) void
+    }
+
+    Usuario <|-- Aluno
+    Usuario <|-- Professor
+    Usuario <|-- Secretario
+    Usuario ..> Perfil
+
+    Curso "*" o-- "*" Disciplina : é constituído por
+    Aluno "*" --> "1" Curso : cursa
+
+    Curriculo "1" *-- "1" PeriodoMatricula
+    Curriculo ..> StatusCurriculo
+    Curriculo "1" o-- "*" Oferta : oferta no semestre
+    Oferta "*" --> "1" Disciplina
+    Oferta "*" --> "1" Professor : lecionada por
+    Oferta ..> StatusOferta
+
+    Matricula "*" --> "1" Aluno
+    Matricula "*" --> "1" Oferta
+    Matricula ..> TipoMatricula
+    Matricula ..> StatusMatricula
+
+    Cobranca "*" --> "1" Aluno
+    Cobranca "*" --> "1" Curriculo
+    Cobranca "1" *-- "*" ItemCobranca
+    SistemaCobrancas <|.. SistemaCobrancasSimulado
+    SistemaCobrancasSimulado ..> Cobranca : registra

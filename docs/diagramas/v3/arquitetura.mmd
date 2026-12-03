@@ -1,0 +1,45 @@
+---
+title: Arquitetura (visão geral dos componentes)
+config:
+  flowchart:
+    wrappingWidth: 700
+---
+flowchart TB
+    subgraph Navegador["Front-end · React + Vite"]
+        direction LR
+        Pages["pages/<br/>LoginPage · AlunoPage<br/>ProfessorPage · SecretariaPage"]
+        Auth["auth/AuthContext<br/>(sessão + token JWT)"]
+        Api["api.js<br/>(fetch + Authorization: Bearer)"]
+        Pages --> Auth --> Api
+        Pages --> Api
+    end
+
+    subgraph Backend["Back-end · Spring Boot 4 (Java 25)"]
+        direction TB
+        Sec["config/SecurityConfig · security/TokenService<br/>Spring Security + JWT (HS256) + BCrypt"]
+        Ctrl["controller/<br/>Auth · Aluno · Professor · Secretario · Curso · Disciplina<br/>Curriculo · Oferta · Matricula · Cobranca"]
+        Svc["service/<br/>AuthService · UsuarioService · AlunoService · ProfessorService · SecretarioService<br/>CursoService · DisciplinaService · CurriculoService<br/>MatriculaService · CobrancaService · OfertaAssembler"]
+        Agendador["service/EncerramentoAutomatico<br/>(@Scheduled: encerra o período após a data de fim)"]
+        subgraph Dominio[" "]
+            direction LR
+            Model["model/<br/>Usuario · Aluno · Professor · Secretario<br/>Curso · Disciplina · Curriculo · Oferta<br/>Matricula · Cobranca"]
+            Repo["repository/<br/>Spring Data MongoDB"]
+            Port["integration/<br/>«interface» SistemaCobrancas"]
+            Adapter["integration/<br/>SistemaCobrancasSimulado"]
+        end
+        Sec --> Ctrl
+        Ctrl -- "DTOs (dto/)" --> Svc
+        Agendador --> Svc
+        Svc --> Model
+        Svc --> Repo
+        Svc --> Port
+        Port -. implementada por .-> Adapter
+        Adapter --> Repo
+    end
+
+    DB[("MongoDB Atlas<br/>alunos · professores · secretarios · cursos · disciplinas<br/>curriculos · ofertas · matriculas · cobrancas")]
+    Cobr(["Sistema de Cobranças<br/>(externo, simulado)"])
+
+    Api -- "HTTP/JSON · /api/**" --> Sec
+    Repo --> DB
+    Adapter -. notifica .-> Cobr
