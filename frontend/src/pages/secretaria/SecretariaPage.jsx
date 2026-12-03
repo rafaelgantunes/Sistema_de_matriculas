@@ -11,6 +11,7 @@ const ABAS = [
   { id: 'cursos', rotulo: 'Cursos' },
   { id: 'alunos', rotulo: 'Alunos' },
   { id: 'professores', rotulo: 'Professores' },
+  { id: 'secretarios', rotulo: 'Usuários da secretaria' },
   { id: 'cobrancas', rotulo: 'Cobranças' },
 ]
 
@@ -158,6 +159,23 @@ export default function SecretariaPage() {
           campos={[...camposUsuario, { nome: 'departamento', rotulo: 'Departamento' }]}
           formVazio={{ nome: '', email: '', login: '', senha: '', departamento: '' }}
           paraForm={(p) => ({ nome: p.nome, email: p.email, login: p.login, senha: '', departamento: p.departamento })}
+          paraPayload={(f) => f}
+        />
+      )}
+
+      {aba === 'secretarios' && (
+        <CrudTab
+          titulo="Usuários da secretaria"
+          singular="Usuário"
+          endpoint="/secretarios"
+          colunas={[
+            { rotulo: 'Nome', render: (s) => s.nome },
+            { rotulo: 'Login', render: (s) => s.login },
+            { rotulo: 'E-mail', render: (s) => s.email ?? '—' },
+          ]}
+          campos={camposUsuario}
+          formVazio={{ nome: '', email: '', login: '', senha: '' }}
+          paraForm={(s) => ({ nome: s.nome, email: s.email, login: s.login, senha: '' })}
           paraPayload={(f) => f}
         />
       )}
