@@ -1,0 +1,36 @@
+---
+title: Sequência - Secretaria encerra o período de matrículas
+---
+sequenceDiagram
+    autonumber
+    actor Sec as Secretaria
+    participant UI as CurriculosTab (React)
+    participant C as CurriculoController
+    participant S as CurriculoService
+    participant Cur as Curriculo
+    participant O as Oferta
+    participant R as Repositórios (MongoDB)
+    participant MS as MatriculaService
+    participant SC as SistemaCobrancas
+
+    Sec->>UI: "Encerrar período de matrículas"
+    UI->>C: POST /api/curriculos/{id}/encerrar-matriculas
+    C->>S: encerrarMatriculas(id)
+    S->>Cur: encerrarMatriculas()
+    S->>R: ofertas do currículo
+    loop cada oferta
+        S->>O: consolidar()
+        alt totalMatriculados >= 3
+            Note over O: status = ATIVA (vai ocorrer)
+        else menos de 3 alunos
+            Note over O: status = CANCELADA
+            S->>R: matrículas ativas da oferta → DISCIPLINA_CANCELADA
+        end
+    end
+    S->>R: salva ofertas, matrículas e currículo
+    loop cada aluno afetado
+        S->>MS: notificarSistemaCobrancas(aluno, curriculo)
+        MS->>SC: notificarInscricao(...) sem as disciplinas canceladas
+    end
+    S-->>C: EncerramentoResponse (ativas, canceladas, matrículas canceladas)
+    C-->>UI: 200 OK
