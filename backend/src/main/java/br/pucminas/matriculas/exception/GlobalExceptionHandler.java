@@ -13,9 +13,11 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import br.pucminas.matriculas.dto.ErroResponse;
 
@@ -70,10 +72,33 @@ public class GlobalExceptionHandler {
         return resposta(HttpStatus.BAD_REQUEST, "Corpo da requisição inválido.", null);
     }
 
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErroResponse> parametroInvalido(MethodArgumentTypeMismatchException e) {
+        return resposta(HttpStatus.BAD_REQUEST, "Parâmetro inválido: " + e.getName() + ".", null);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErroResponse> inesperado(Exception e) {
+        // Exceções do Spring MVC que já carregam o status HTTP correto
+        // (404 rota inexistente, 405 método não suportado, 415 tipo de conteúdo, 400 parâmetro ausente...).
+        if (e instanceof ErrorResponse erroSpring) {
+            HttpStatus status = HttpStatus.resolve(erroSpring.getStatusCode().value());
+            if (status != null && status.is4xxClientError()) {
+                return resposta(status, mensagemPara(status), null);
+            }
+        }
         log.error("Erro inesperado", e);
         return resposta(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno no servidor.", null);
+    }
+
+    private static String mensagemPara(HttpStatus status) {
+        return switch (status) {
+            case NOT_FOUND -> "Recurso não encontrado.";
+            case METHOD_NOT_ALLOWED -> "Método HTTP não suportado para este recurso.";
+            case UNSUPPORTED_MEDIA_TYPE -> "Tipo de conteúdo não suportado. Envie JSON.";
+            case NOT_ACCEPTABLE -> "Formato de resposta não suportado.";
+            default -> "Requisição inválida.";
+        };
     }
 
     private ResponseEntity<ErroResponse> resposta(HttpStatus status, String mensagem, Map<String, String> campos) {
