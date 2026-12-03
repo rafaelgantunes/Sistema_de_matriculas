@@ -50,6 +50,19 @@ class OfertaTest {
     }
 
     @Test
+    void alternativaSoPodeSerAlocadaEmOfertaAtivaComVaga() {
+        Oferta oferta = new Oferta("c1", "d1", "p1");
+        assertFalse(oferta.possuiVagaParaAlternativa(), "antes do encerramento não aloca");
+        for (int i = 0; i < Oferta.MAX_ALUNOS; i++) {
+            oferta.registrarMatricula();
+        }
+        assertTrue(oferta.aceitaAlternativas(), "lotada ainda aceita alternativas em reserva");
+        oferta.consolidar();
+        assertFalse(oferta.possuiVagaParaAlternativa(), "ativa mas sem vaga");
+        assertThrows(RegraNegocioException.class, oferta::alocarAlternativa);
+    }
+
+    @Test
     void consolidarComMenosDe3AlunosCancela() {
         Oferta oferta = new Oferta("c1", "d1", "p1");
         oferta.registrarMatricula();

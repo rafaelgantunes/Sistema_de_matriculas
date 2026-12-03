@@ -20,6 +20,7 @@ import br.pucminas.matriculas.exception.RegraNegocioException;
 import br.pucminas.matriculas.integration.SistemaCobrancas;
 import br.pucminas.matriculas.model.Aluno;
 import br.pucminas.matriculas.model.Curriculo;
+import br.pucminas.matriculas.model.Curso;
 import br.pucminas.matriculas.model.Disciplina;
 import br.pucminas.matriculas.model.ItemCobranca;
 import br.pucminas.matriculas.model.Matricula;
@@ -29,6 +30,7 @@ import br.pucminas.matriculas.model.StatusMatricula;
 import br.pucminas.matriculas.model.TipoMatricula;
 import br.pucminas.matriculas.repository.AlunoRepository;
 import br.pucminas.matriculas.repository.CurriculoRepository;
+import br.pucminas.matriculas.repository.CursoRepository;
 import br.pucminas.matriculas.repository.DisciplinaRepository;
 import br.pucminas.matriculas.repository.MatriculaRepository;
 import br.pucminas.matriculas.repository.OfertaRepository;
@@ -37,7 +39,9 @@ import br.pucminas.matriculas.repository.OfertaRepository;
  * Regras de matrícula do aluno:
  * <ul>
  *   <li>só é possível matricular/cancelar durante o período de matrículas;</li>
- *   <li>até 4 disciplinas obrigatórias (1ª opção) e 2 optativas (alternativas) por semestre;</li>
+ *   <li>o aluno só se matricula em disciplinas do seu curso;</li>
+ *   <li>até 4 disciplinas como 1ª opção (obrigatórias) e 2 alternativas (optativas) por semestre;</li>
+ *   <li>a 1ª opção ocupa vaga na hora; a alternativa fica em reserva até o encerramento do período;</li>
  *   <li>no máximo 60 alunos por disciplina (ao atingir, as inscrições são encerradas);</li>
  *   <li>após cada inscrição/cancelamento o Sistema de Cobranças é notificado.</li>
  * </ul>
@@ -50,55 +54,69 @@ public class MatriculaService {
     private final CurriculoRepository curriculoRepository;
     private final AlunoRepository alunoRepository;
     private final DisciplinaRepository disciplinaRepository;
+    private final CursoRepository cursoRepository;
     private final OfertaAssembler ofertaAssembler;
     private final SistemaCobrancas sistemaCobrancas;
     private final Clock clock;
 
     public MatriculaService(MatriculaRepository matriculaRepository, OfertaRepository ofertaRepository,
             CurriculoRepository curriculoRepository, AlunoRepository alunoRepository,
-            DisciplinaRepository disciplinaRepository, OfertaAssembler ofertaAssembler,
-            SistemaCobrancas sistemaCobrancas, Clock clock) {
+            DisciplinaRepository disciplinaRepository, CursoRepository cursoRepository,
+            OfertaAssembler ofertaAssembler, SistemaCobrancas sistemaCobrancas, Clock clock) {
         this.matriculaRepository = matriculaRepository;
         this.ofertaRepository = ofertaRepository;
         this.curriculoRepository = curriculoRepository;
         this.alunoRepository = alunoRepository;
         this.disciplinaRepository = disciplinaRepository;
+        this.cursoRepository = cursoRepository;
         this.ofertaAssembler = ofertaAssembler;
         this.sistemaCobrancas = sistemaCobrancas;
         this.clock = clock;
     }
 
-    /** Ofertas do currículo com matrículas abertas (vazio se não há período aberto). */
-    public List<OfertaResponse> listarOfertasDisponiveis() {
+    /** Ofertas do currículo com matrículas abertas que pertencem ao curso do aluno. */
+    public List<OfertaResponse> listarOfertasDisponiveis(String alunoId) {
+        Aluno aluno = buscarAluno(alunoId);
+        List<String> disciplinasDoCurso = buscarCurso(aluno).getDisciplinaIds();
         return curriculoRepository.findFirstByStatusOrderBySemestreDesc(StatusCurriculo.MATRICULAS_ABERTAS)
-                .map(c -> ofertaAssembler.toResponses(ofertaRepository.findByCurriculoId(c.getId())).stream()
+                .map(c -> ofertaRepository.findByCurriculoId(c.getId()).stream()
+                        .filter(o -> disciplinasDoCurso.contains(o.getDisciplinaId()))
+                        .toList())
+                .map(ofertas -> ofertaAssembler.toResponses(ofertas).stream()
                         .sorted(Comparator.comparing(OfertaResponse::disciplinaNome))
                         .toList())
                 .orElse(List.of());
     }
 
     public MatriculaResponse matricular(String alunoId, MatriculaRequest request) {
-        Aluno aluno = alunoRepository.findById(alunoId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno", alunoId));
+        Aluno aluno = buscarAluno(alunoId);
         Oferta oferta = buscarOferta(request.ofertaId());
         Curriculo curriculo = buscarCurriculo(oferta.getCurriculoId());
 
         validarPeriodoAberto(curriculo);
-        if (matriculaRepository.existsByAlunoIdAndOfertaIdAndStatus(alunoId, oferta.getId(), StatusMatricula.ATIVA)) {
+        Curso curso = buscarCurso(aluno);
+        if (!curso.getDisciplinaIds().contains(oferta.getDisciplinaId())) {
+            throw new RegraNegocioException("Esta disciplina não faz parte do curso " + curso.getNome() + ".");
+        }
+        if (matriculaRepository.existsByAlunoIdAndOfertaIdAndStatusIn(alunoId, oferta.getId(), Matricula.VIGENTES)) {
             throw new RegraNegocioException("Você já está matriculado nesta disciplina.");
         }
         TipoMatricula tipo = request.tipo();
-        long jaMatriculadas = matriculaRepository.countByAlunoIdAndCurriculoIdAndTipoAndStatus(
-                alunoId, curriculo.getId(), tipo, StatusMatricula.ATIVA);
+        long jaMatriculadas = matriculaRepository.countByAlunoIdAndCurriculoIdAndTipoAndStatusIn(
+                alunoId, curriculo.getId(), tipo, Matricula.VIGENTES);
         if (jaMatriculadas >= tipo.getLimitePorSemestre()) {
             throw new RegraNegocioException(tipo == TipoMatricula.OBRIGATORIA
-                    ? "Você já possui 4 disciplinas obrigatórias (1ª opção) neste semestre."
-                    : "Você já possui 2 disciplinas optativas (alternativas) neste semestre.");
+                    ? "Você já possui 4 disciplinas como 1ª opção (obrigatórias) neste semestre."
+                    : "Você já possui 2 disciplinas alternativas (optativas) neste semestre.");
         }
 
-        // Regra das 60 vagas fica na própria Oferta; @Version impede estouro com acessos simultâneos.
-        oferta.registrarMatricula();
-        ofertaRepository.save(oferta);
+        if (tipo == TipoMatricula.OBRIGATORIA) {
+            // Regra das 60 vagas fica na própria Oferta; @Version impede estouro com acessos simultâneos.
+            oferta.registrarMatricula();
+            ofertaRepository.save(oferta);
+        } else if (!oferta.aceitaAlternativas()) {
+            throw new RegraNegocioException("Esta disciplina não aceita alternativas.");
+        }
 
         Matricula matricula = matriculaRepository.save(
                 new Matricula(alunoId, oferta.getId(), curriculo.getId(), tipo));
@@ -115,15 +133,16 @@ public class MatriculaService {
         Curriculo curriculo = buscarCurriculo(matricula.getCurriculoId());
         validarPeriodoAberto(curriculo);
 
+        boolean ocupavaVaga = matricula.isAtiva();
         matricula.cancelar();
         Oferta oferta = buscarOferta(matricula.getOfertaId());
-        oferta.removerMatricula();
-        ofertaRepository.save(oferta);
+        if (ocupavaVaga) {
+            oferta.removerMatricula();
+            ofertaRepository.save(oferta);
+        }
         matriculaRepository.save(matricula);
 
-        Aluno aluno = alunoRepository.findById(alunoId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno", alunoId));
-        notificarSistemaCobrancas(aluno, curriculo);
+        notificarSistemaCobrancas(buscarAluno(alunoId), curriculo);
         return toResponse(matricula, ofertaAssembler.toResponse(oferta));
     }
 
@@ -156,7 +175,10 @@ public class MatriculaService {
                 .toList();
     }
 
-    /** Envia ao Sistema de Cobranças as disciplinas com matrícula ativa do aluno no semestre. */
+    /**
+     * Envia ao Sistema de Cobranças as disciplinas com matrícula ATIVA do aluno no semestre
+     * (1ª opções e alternativas efetivadas; alternativas em reserva não são cobradas).
+     */
     public void notificarSistemaCobrancas(Aluno aluno, Curriculo curriculo) {
         List<Matricula> ativas = matriculaRepository.findByAlunoIdAndCurriculoIdAndStatus(
                 aluno.getId(), curriculo.getId(), StatusMatricula.ATIVA);
@@ -178,6 +200,16 @@ public class MatriculaService {
             throw new RegraNegocioException("O período de matrículas do semestre " + curriculo.getSemestre()
                     + " não está aberto.");
         }
+    }
+
+    private Aluno buscarAluno(String alunoId) {
+        return alunoRepository.findById(alunoId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno", alunoId));
+    }
+
+    private Curso buscarCurso(Aluno aluno) {
+        return cursoRepository.findById(aluno.getCursoId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Curso", aluno.getCursoId()));
     }
 
     private Oferta buscarOferta(String ofertaId) {

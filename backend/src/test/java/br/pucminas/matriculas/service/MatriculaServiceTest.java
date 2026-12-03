@@ -30,6 +30,7 @@ import br.pucminas.matriculas.exception.RegraNegocioException;
 import br.pucminas.matriculas.integration.SistemaCobrancas;
 import br.pucminas.matriculas.model.Aluno;
 import br.pucminas.matriculas.model.Curriculo;
+import br.pucminas.matriculas.model.Curso;
 import br.pucminas.matriculas.model.Disciplina;
 import br.pucminas.matriculas.model.Matricula;
 import br.pucminas.matriculas.model.Oferta;
@@ -38,6 +39,7 @@ import br.pucminas.matriculas.model.StatusMatricula;
 import br.pucminas.matriculas.model.TipoMatricula;
 import br.pucminas.matriculas.repository.AlunoRepository;
 import br.pucminas.matriculas.repository.CurriculoRepository;
+import br.pucminas.matriculas.repository.CursoRepository;
 import br.pucminas.matriculas.repository.DisciplinaRepository;
 import br.pucminas.matriculas.repository.MatriculaRepository;
 import br.pucminas.matriculas.repository.OfertaRepository;
@@ -53,6 +55,7 @@ class MatriculaServiceTest {
     @Mock CurriculoRepository curriculoRepository;
     @Mock AlunoRepository alunoRepository;
     @Mock DisciplinaRepository disciplinaRepository;
+    @Mock CursoRepository cursoRepository;
     @Mock OfertaAssembler ofertaAssembler;
     @Mock SistemaCobrancas sistemaCobrancas;
 
@@ -65,10 +68,12 @@ class MatriculaServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(HOJE.atStartOfDay(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault());
         service = new MatriculaService(matriculaRepository, ofertaRepository, curriculoRepository, alunoRepository,
-                disciplinaRepository, ofertaAssembler, sistemaCobrancas, clock);
+                disciplinaRepository, cursoRepository, ofertaAssembler, sistemaCobrancas, clock);
 
         aluno = new Aluno("Aluno Teste", "a@a.com", "aluno", "hash", "2026001", "curso1");
         aluno.setId("aluno1");
+        Curso curso = new Curso("Engenharia de Software", 240, List.of("disc1"));
+        curso.setId("curso1");
         curriculo = new Curriculo("2027/1", new PeriodoMatricula(HOJE.minusDays(5), HOJE.plusDays(5)));
         curriculo.setId("cur1");
         curriculo.abrirMatriculas();
@@ -76,26 +81,54 @@ class MatriculaServiceTest {
         oferta.setId("of1");
 
         when(alunoRepository.findById("aluno1")).thenReturn(Optional.of(aluno));
+        when(cursoRepository.findById("curso1")).thenReturn(Optional.of(curso));
         when(ofertaRepository.findById("of1")).thenReturn(Optional.of(oferta));
         when(curriculoRepository.findById("cur1")).thenReturn(Optional.of(curriculo));
         when(matriculaRepository.save(any(Matricula.class))).thenAnswer(inv -> inv.getArgument(0));
-        when(disciplinaRepository.findAllById(anyList()))
-                .thenReturn(List.of(disciplina()));
+        when(disciplinaRepository.findAllById(anyList())).thenReturn(List.of(disciplina()));
     }
 
     @Test
-    void matriculaComSucessoIncrementaOfertaENotificaCobrancas() {
-        service.matricular("aluno1", new MatriculaRequest("of1", TipoMatricula.OBRIGATORIA));
+    void primeiraOpcaoOcupaVagaENotificaCobrancas() {
+        var resposta = service.matricular("aluno1", new MatriculaRequest("of1", TipoMatricula.OBRIGATORIA));
 
+        assertEquals(StatusMatricula.ATIVA, resposta.status());
         assertEquals(1, oferta.getTotalMatriculados());
         verify(ofertaRepository).save(oferta);
         verify(sistemaCobrancas).notificarInscricao(eq(aluno), eq(curriculo), anyList());
     }
 
     @Test
-    void naoPermiteQuintaDisciplinaObrigatoria() {
-        when(matriculaRepository.countByAlunoIdAndCurriculoIdAndTipoAndStatus(
-                "aluno1", "cur1", TipoMatricula.OBRIGATORIA, StatusMatricula.ATIVA)).thenReturn(4L);
+    void alternativaFicaEmReservaSemOcuparVaga() {
+        var resposta = service.matricular("aluno1", new MatriculaRequest("of1", TipoMatricula.OPTATIVA));
+
+        assertEquals(StatusMatricula.RESERVA, resposta.status());
+        assertEquals(0, oferta.getTotalMatriculados());
+        verify(ofertaRepository, never()).save(any());
+    }
+
+    @Test
+    void alternativaPodeSerEscolhidaEmDisciplinaLotada() {
+        for (int i = 0; i < Oferta.MAX_ALUNOS; i++) {
+            oferta.registrarMatricula();
+        }
+        var resposta = service.matricular("aluno1", new MatriculaRequest("of1", TipoMatricula.OPTATIVA));
+        assertEquals(StatusMatricula.RESERVA, resposta.status());
+    }
+
+    @Test
+    void naoPermiteDisciplinaForaDoCursoDoAluno() {
+        oferta.setDisciplinaId("discDeOutroCurso");
+
+        assertThrows(RegraNegocioException.class,
+                () -> service.matricular("aluno1", new MatriculaRequest("of1", TipoMatricula.OBRIGATORIA)));
+        verify(matriculaRepository, never()).save(any());
+    }
+
+    @Test
+    void naoPermiteQuintaPrimeiraOpcao() {
+        when(matriculaRepository.countByAlunoIdAndCurriculoIdAndTipoAndStatusIn(
+                "aluno1", "cur1", TipoMatricula.OBRIGATORIA, Matricula.VIGENTES)).thenReturn(4L);
 
         assertThrows(RegraNegocioException.class,
                 () -> service.matricular("aluno1", new MatriculaRequest("of1", TipoMatricula.OBRIGATORIA)));
@@ -103,9 +136,9 @@ class MatriculaServiceTest {
     }
 
     @Test
-    void naoPermiteTerceiraOptativa() {
-        when(matriculaRepository.countByAlunoIdAndCurriculoIdAndTipoAndStatus(
-                "aluno1", "cur1", TipoMatricula.OPTATIVA, StatusMatricula.ATIVA)).thenReturn(2L);
+    void naoPermiteTerceiraAlternativa() {
+        when(matriculaRepository.countByAlunoIdAndCurriculoIdAndTipoAndStatusIn(
+                "aluno1", "cur1", TipoMatricula.OPTATIVA, Matricula.VIGENTES)).thenReturn(2L);
 
         assertThrows(RegraNegocioException.class,
                 () -> service.matricular("aluno1", new MatriculaRequest("of1", TipoMatricula.OPTATIVA)));
@@ -113,7 +146,7 @@ class MatriculaServiceTest {
 
     @Test
     void naoPermiteMatriculaDuplicada() {
-        when(matriculaRepository.existsByAlunoIdAndOfertaIdAndStatus("aluno1", "of1", StatusMatricula.ATIVA))
+        when(matriculaRepository.existsByAlunoIdAndOfertaIdAndStatusIn("aluno1", "of1", Matricula.VIGENTES))
                 .thenReturn(true);
 
         assertThrows(RegraNegocioException.class,
@@ -121,7 +154,7 @@ class MatriculaServiceTest {
     }
 
     @Test
-    void naoPermiteMatriculaEmDisciplinaLotada() {
+    void naoPermitePrimeiraOpcaoEmDisciplinaLotada() {
         for (int i = 0; i < Oferta.MAX_ALUNOS; i++) {
             oferta.registrarMatricula();
         }
@@ -138,7 +171,7 @@ class MatriculaServiceTest {
     }
 
     @Test
-    void cancelamentoLiberaVagaENotificaCobrancas() {
+    void cancelamentoDePrimeiraOpcaoLiberaVagaENotificaCobrancas() {
         oferta.registrarMatricula();
         Matricula matricula = new Matricula("aluno1", "of1", "cur1", TipoMatricula.OBRIGATORIA);
         matricula.setId("m1");
@@ -149,6 +182,20 @@ class MatriculaServiceTest {
         assertEquals(StatusMatricula.CANCELADA, matricula.getStatus());
         assertEquals(0, oferta.getTotalMatriculados());
         verify(sistemaCobrancas).notificarInscricao(eq(aluno), eq(curriculo), anyList());
+    }
+
+    @Test
+    void cancelamentoDeAlternativaNaoAlteraVagas() {
+        oferta.registrarMatricula();
+        Matricula alternativa = new Matricula("aluno1", "of1", "cur1", TipoMatricula.OPTATIVA);
+        alternativa.setId("m2");
+        when(matriculaRepository.findById("m2")).thenReturn(Optional.of(alternativa));
+
+        service.cancelar("aluno1", "m2");
+
+        assertEquals(StatusMatricula.CANCELADA, alternativa.getStatus());
+        assertEquals(1, oferta.getTotalMatriculados());
+        verify(ofertaRepository, never()).save(any());
     }
 
     @Test

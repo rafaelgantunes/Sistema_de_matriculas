@@ -35,9 +35,9 @@ export default function AlunoPage() {
 
   useEffect(() => { carregar() }, [carregar])
 
-  // Matrículas ativas no semestre aberto, indexadas pela oferta.
+  // Matrículas vigentes no semestre aberto (1ª opções ativas e alternativas em reserva), indexadas pela oferta.
   const ativasDoSemestre = useMemo(
-    () => matriculas.filter((m) => m.status === 'ATIVA' && m.oferta?.curriculoId === curriculo?.id),
+    () => matriculas.filter((m) => ['ATIVA', 'RESERVA'].includes(m.status) && m.oferta?.curriculoId === curriculo?.id),
     [matriculas, curriculo],
   )
   const ativaPorOferta = useMemo(
@@ -107,7 +107,7 @@ export default function AlunoPage() {
             <span className="resumo-valor">{contagem.OBRIGATORIA}<small>/{LIMITES.OBRIGATORIA}</small></span>
           </div>
           <div className="resumo-card">
-            <span className="resumo-rotulo">Optativas (alternativas)</span>
+            <span className="resumo-rotulo">Alternativas (optativas)</span>
             <span className="resumo-valor">{contagem.OPTATIVA}<small>/{LIMITES.OPTATIVA}</small></span>
           </div>
           <div className="resumo-card">
@@ -126,7 +126,7 @@ export default function AlunoPage() {
             <div className="tabela-container">
               <table>
                 <thead>
-                  <tr><th>Disciplina</th><th>Professor</th><th>Tipo</th><th>Alunos</th><th>Valor</th><th /></tr>
+                  <tr><th>Disciplina</th><th>Professor</th><th>Tipo</th><th>Situação</th><th>Alunos</th><th>Valor</th><th /></tr>
                 </thead>
                 <tbody>
                   {ativasDoSemestre.map((m) => (
@@ -134,6 +134,7 @@ export default function AlunoPage() {
                       <td><span className="codigo">{m.oferta.disciplinaCodigo}</span> {m.oferta.disciplinaNome}</td>
                       <td>{m.oferta.professorNome}</td>
                       <td><span className={`tipo tipo-${m.tipo.toLowerCase()}`}>{rotulo(m.tipo)}</span></td>
+                      <td><Badge valor={m.status} /></td>
                       <td><Ocupacao total={m.oferta.totalMatriculados} max={m.oferta.maxAlunos} min={m.oferta.minAlunos} /></td>
                       <td>{formatarMoeda(m.oferta.valor)}</td>
                       <td className="acoes">
@@ -154,7 +155,9 @@ export default function AlunoPage() {
         <section className="card">
           <h2>Disciplinas ofertadas</h2>
           <p className="ajuda">
-            Escolha até 4 disciplinas como 1ª opção (obrigatórias) e até 2 alternativas (optativas).
+            Disciplinas do seu curso. Escolha até 4 como <strong>1ª opção</strong> (obrigatórias) e até 2
+            <strong> alternativas</strong> (optativas). A 1ª opção ocupa a vaga na hora; a alternativa fica em reserva e,
+            no encerramento do período, substitui uma 1ª opção cuja disciplina for cancelada (só é cobrada se for usada).
             Cada disciplina aceita no máximo 60 alunos e só ocorre se tiver pelo menos 3 inscritos ao final do período.
           </p>
           {ofertas.length === 0 ? <Vazio>Nenhuma disciplina ofertada.</Vazio> : (
@@ -167,6 +170,7 @@ export default function AlunoPage() {
                   {ofertas.map((o) => {
                     const minha = ativaPorOferta[o.id]
                     const fechada = o.status !== 'ABERTA'
+                    const aceitaAlternativa = ['ABERTA', 'LOTADA'].includes(o.status)
                     return (
                       <tr key={o.id} className={minha ? 'linha-destaque' : ''}>
                         <td><span className="codigo">{o.disciplinaCodigo}</span> {o.disciplinaNome}</td>
@@ -177,7 +181,7 @@ export default function AlunoPage() {
                         <td>{formatarMoeda(o.valor)}</td>
                         <td className="acoes">
                           {minha ? (
-                            <span className="ja-matriculado">✓ {minha.tipo === 'OBRIGATORIA' ? '1ª opção' : 'Optativa'}</span>
+                            <span className="ja-matriculado">✓ {minha.tipo === 'OBRIGATORIA' ? '1ª opção' : 'Alternativa'}</span>
                           ) : (
                             <>
                               <button
@@ -187,9 +191,9 @@ export default function AlunoPage() {
                               >1ª opção</button>
                               <button
                                 className="btn btn-secundario btn-sm"
-                                disabled={fechada || contagem.OPTATIVA >= LIMITES.OPTATIVA || processando !== null}
+                                disabled={!aceitaAlternativa || contagem.OPTATIVA >= LIMITES.OPTATIVA || processando !== null}
                                 onClick={() => matricular(o, 'OPTATIVA')}
-                              >Optativa</button>
+                              >Alternativa</button>
                             </>
                           )}
                         </td>
@@ -206,7 +210,10 @@ export default function AlunoPage() {
       {cobrancas.length > 0 && (
         <section className="card">
           <h2>Cobranças</h2>
-          <p className="ajuda">Valores enviados ao Sistema de Cobranças a cada matrícula ou cancelamento.</p>
+          <p className="ajuda">
+            Valores enviados ao Sistema de Cobranças a cada matrícula ou cancelamento. Alternativas em reserva
+            não são cobradas.
+          </p>
           {cobrancas.map((c) => (
             <div key={c.id} className="cobranca">
               <div className="cobranca-cabecalho">

@@ -1,5 +1,6 @@
 package br.pucminas.matriculas.repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
@@ -16,10 +17,12 @@ public interface MatriculaRepository extends MongoRepository<Matricula, String> 
 
     List<Matricula> findByOfertaIdAndStatus(String ofertaId, StatusMatricula status);
 
-    long countByAlunoIdAndCurriculoIdAndTipoAndStatus(String alunoId, String curriculoId,
-            TipoMatricula tipo, StatusMatricula status);
+    List<Matricula> findByCurriculoIdAndStatusOrderByDataMatriculaAsc(String curriculoId, StatusMatricula status);
 
-    boolean existsByAlunoIdAndOfertaIdAndStatus(String alunoId, String ofertaId, StatusMatricula status);
+    long countByAlunoIdAndCurriculoIdAndTipoAndStatusIn(String alunoId, String curriculoId,
+            TipoMatricula tipo, Collection<StatusMatricula> status);
+
+    boolean existsByAlunoIdAndOfertaIdAndStatusIn(String alunoId, String ofertaId, Collection<StatusMatricula> status);
 
     boolean existsByAlunoId(String alunoId);
 }

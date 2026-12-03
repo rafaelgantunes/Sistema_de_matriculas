@@ -123,7 +123,8 @@ td.acoes .btn + .btn { margin-left: 0.35rem; }
 .badge-ativa { background: var(--cor-sucesso-clara); color: var(--cor-sucesso); }
 .badge-lotada, .badge-em_elaboracao { background: var(--cor-aviso-clara); color: var(--cor-aviso); }
 .badge-cancelada, .badge-disciplina_cancelada { background: var(--cor-perigo-clara); color: var(--cor-perigo); }
-.badge-matriculas_encerradas { background: #e2e8f0; color: #334155; }
+.badge-matriculas_encerradas, .badge-alternativa_nao_utilizada { background: #e2e8f0; color: #334155; }
+.badge-reserva { background: #f3e8ff; color: #6b21a8; }
 .tipo { font-size: 0.82rem; }
 .tipo-obrigatoria { color: var(--cor-primaria-escura); font-weight: 600; }
 .tipo-optativa { color: var(--cor-texto-suave); }

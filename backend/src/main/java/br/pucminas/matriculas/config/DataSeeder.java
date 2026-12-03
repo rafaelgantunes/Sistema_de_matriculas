@@ -107,7 +107,7 @@ public class DataSeeder implements CommandLineRunner {
         Curso es = cursoRepository.save(new Curso("Engenharia de Software", 240,
                 List.of(id(d, "ES101"), id(d, "ES102"), id(d, "ES103"), id(d, "ES104"),
                         id(d, "ES105"), id(d, "ES106"), id(d, "ES107"))));
-        cursoRepository.save(new Curso("Ciência da Computação", 220,
+        Curso cc = cursoRepository.save(new Curso("Ciência da Computação", 220,
                 List.of(id(d, "ES101"), id(d, "ES102"), id(d, "ES103"), id(d, "ES107"),
                         id(d, "ES108"), id(d, "ES109"))));
 
@@ -118,6 +118,8 @@ public class DataSeeder implements CommandLineRunner {
         Aluno julia = alunoRepository.save(new Aluno("Júlia Ferreira", "julia@aluno.edu", "julia", senhaAluno, "2026004", es.getId()));
         Aluno pedro = alunoRepository.save(new Aluno("Pedro Henrique Rocha", "pedro@aluno.edu", "pedro", senhaAluno, "2026005", es.getId()));
         Aluno camila = alunoRepository.save(new Aluno("Camila Ribeiro", "camila@aluno.edu", "camila", senhaAluno, "2026006", es.getId()));
+        Aluno gabriel = alunoRepository.save(new Aluno("Gabriel Souza", "gabriel@aluno.edu", "gabriel", senhaAluno, "2026007", cc.getId()));
+        Aluno larissa = alunoRepository.save(new Aluno("Larissa Mendes", "larissa@aluno.edu", "larissa", senhaAluno, "2026008", cc.getId()));
 
         LocalDate hoje = LocalDate.now(clock);
         Curriculo curriculo = new Curriculo(proximoSemestre(hoje), new PeriodoMatricula(hoje.minusDays(7), hoje.plusDays(30)));
@@ -136,23 +138,30 @@ public class DataSeeder implements CommandLineRunner {
         curriculo.abrirMatriculas();
         curriculoRepository.save(curriculo);
 
-        // Matrículas de exemplo. "Banco de Dados" fica com 2 alunos: se o período for encerrado assim,
-        // ela é cancelada; basta mais um aluno (ex.: login "aluno") se matricular para ela ficar ativa.
-        matricular(beatriz, o, "ES101", "ES102", "ES103", "ES105");
-        matricular(rafael, o, "ES101", "ES102", "ES103", "ES105");
-        matricular(julia, o, "ES101", "ES102", "ES105", "ES106");
-        matricular(pedro, o, "ES102", "ES105", "ES106", "ES107");
-        matricular(camila, o, "ES101", "ES105", "ES106", "ES104");
-        matriculaService.matricular(camila.getId(), new MatriculaRequest(o.get("ES108").getId(), TipoMatricula.OPTATIVA));
+        // Matrículas de exemplo (1ª opções e alternativas), pensadas para a demonstração:
+        // - "Banco de Dados" (ES103) fica com 2 alunos: basta o login "aluno" se matricular para ela ficar ativa;
+        // - "Engenharia de Requisitos" (ES104) e "Computação Gráfica" (ES109) não atingem 3 alunos e serão
+        //   canceladas no encerramento; Camila e Gabriel têm alternativas que substituem essas 1ª opções.
+        matricular(beatriz, o, TipoMatricula.OBRIGATORIA, "ES101", "ES102", "ES103", "ES105");
+        matricular(beatriz, o, TipoMatricula.OPTATIVA, "ES106");
+        matricular(rafael, o, TipoMatricula.OBRIGATORIA, "ES101", "ES102", "ES103", "ES105");
+        matricular(julia, o, TipoMatricula.OBRIGATORIA, "ES101", "ES102", "ES105", "ES106");
+        matricular(julia, o, TipoMatricula.OPTATIVA, "ES104");
+        matricular(pedro, o, TipoMatricula.OBRIGATORIA, "ES102", "ES105", "ES106", "ES107");
+        matricular(camila, o, TipoMatricula.OBRIGATORIA, "ES101", "ES105", "ES106", "ES104");
+        matricular(camila, o, TipoMatricula.OPTATIVA, "ES107");
+        matricular(gabriel, o, TipoMatricula.OBRIGATORIA, "ES108", "ES109", "ES101", "ES107");
+        matricular(gabriel, o, TipoMatricula.OPTATIVA, "ES102");
+        matricular(larissa, o, TipoMatricula.OBRIGATORIA, "ES108", "ES107", "ES102", "ES101");
+        matricular(larissa, o, TipoMatricula.OPTATIVA, "ES109");
 
         log.info("Dados de demonstração carregados. Currículo {} com matrículas abertas. Aluno de teste sem matrículas: {}",
                 curriculo.getSemestre(), lucas.getLogin());
     }
 
-    private void matricular(Aluno aluno, Map<String, Oferta> ofertas, String... codigos) {
+    private void matricular(Aluno aluno, Map<String, Oferta> ofertas, TipoMatricula tipo, String... codigos) {
         for (String codigo : codigos) {
-            matriculaService.matricular(aluno.getId(),
-                    new MatriculaRequest(ofertas.get(codigo).getId(), TipoMatricula.OBRIGATORIA));
+            matriculaService.matricular(aluno.getId(), new MatriculaRequest(ofertas.get(codigo).getId(), tipo));
         }
     }
 

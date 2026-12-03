@@ -75,6 +75,24 @@ public class Oferta {
         status = totalMatriculados >= MIN_ALUNOS ? StatusOferta.ATIVA : StatusOferta.CANCELADA;
     }
 
+    /** Durante o período, a disciplina pode ser escolhida como alternativa mesmo se estiver lotada. */
+    public boolean aceitaAlternativas() {
+        return status == StatusOferta.ABERTA || status == StatusOferta.LOTADA;
+    }
+
+    /** No encerramento: uma alternativa só pode ser usada em disciplina ativa e com vaga. */
+    public boolean possuiVagaParaAlternativa() {
+        return status == StatusOferta.ATIVA && totalMatriculados < MAX_ALUNOS;
+    }
+
+    /** Ocupa uma vaga com uma alternativa efetivada no encerramento. */
+    public void alocarAlternativa() {
+        if (!possuiVagaParaAlternativa()) {
+            throw new RegraNegocioException("A disciplina não possui vaga para a alternativa.");
+        }
+        totalMatriculados++;
+    }
+
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
     public String getCurriculoId() { return curriculoId; }

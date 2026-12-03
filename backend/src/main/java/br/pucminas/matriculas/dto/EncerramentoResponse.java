@@ -7,5 +7,7 @@ public record EncerramentoResponse(
         Curriculo curriculo,
         int ofertasAtivas,
         int ofertasCanceladas,
-        int matriculasCanceladas) {
+        int matriculasCanceladas,
+        int alternativasUtilizadas,
+        int alternativasNaoUtilizadas) {
 }

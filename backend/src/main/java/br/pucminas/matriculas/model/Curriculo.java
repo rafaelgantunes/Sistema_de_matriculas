@@ -57,6 +57,13 @@ public class Curriculo {
                 && periodoMatricula.contem(hoje);
     }
 
+    /** Matrículas ainda abertas, mas a data de fim do período já passou: deve ser encerrado. */
+    public boolean periodoExpirado(LocalDate hoje) {
+        return status == StatusCurriculo.MATRICULAS_ABERTAS
+                && periodoMatricula != null
+                && hoje.isAfter(periodoMatricula.getDataFim());
+    }
+
     /** Ofertas podem ser incluídas ou removidas enquanto o período não foi encerrado. */
     public boolean permiteAlterarOfertas() {
         return status != StatusCurriculo.MATRICULAS_ENCERRADAS;

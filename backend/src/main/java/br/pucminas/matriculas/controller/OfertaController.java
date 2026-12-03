@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,11 +30,11 @@ public class OfertaController {
         this.curriculoService = curriculoService;
     }
 
-    /** Disciplinas ofertadas no semestre com matrículas abertas (visão do aluno). */
+    /** Disciplinas do curso do aluno ofertadas no semestre com matrículas abertas. */
     @GetMapping("/disponiveis")
     @PreAuthorize("hasRole('ALUNO')")
-    public List<OfertaResponse> disponiveis() {
-        return matriculaService.listarOfertasDisponiveis();
+    public List<OfertaResponse> disponiveis(@AuthenticationPrincipal Jwt jwt) {
+        return matriculaService.listarOfertasDisponiveis(jwt.getSubject());
     }
 
     /** Alunos matriculados em uma oferta (visão da secretaria). */

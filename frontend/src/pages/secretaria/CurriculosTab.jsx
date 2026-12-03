@@ -171,13 +171,15 @@ function DetalheCurriculo({ curriculo, onEditar, onAlterado, onErro }) {
   const encerrar = () => {
     if (!confirm(
       `Encerrar o período de matrículas de ${curriculo.semestre}?\n\n` +
-      'Disciplinas com pelo menos 3 alunos ficarão ATIVAS; as demais serão CANCELADAS ' +
-      'e os alunos afetados terão suas cobranças atualizadas. Esta ação não pode ser desfeita.',
+      'Disciplinas com pelo menos 3 alunos ficarão ATIVAS; as demais serão CANCELADAS. ' +
+      'As alternativas substituem as 1ª opções canceladas e as cobranças dos alunos afetados serão atualizadas. ' +
+      '(Isto também acontece automaticamente após a data de fim do período.) Esta ação não pode ser desfeita.',
     )) return
     executar(
       () => api.post(`/curriculos/${curriculo.id}/encerrar-matriculas`),
       (r) => `Período encerrado: ${r.ofertasAtivas} disciplina(s) ativa(s), ${r.ofertasCanceladas} cancelada(s), ` +
-        `${r.matriculasCanceladas} matrícula(s) cancelada(s).`,
+        `${r.matriculasCanceladas} matrícula(s) cancelada(s), ${r.alternativasUtilizadas} alternativa(s) utilizada(s) ` +
+        `e ${r.alternativasNaoUtilizadas} não utilizada(s).`,
     )
   }
 

@@ -1,8 +1,11 @@
 package br.pucminas.matriculas.service;
 
+import java.time.LocalDate;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -122,20 +125,30 @@ public class CurriculoService {
     }
 
     /**
-     * Encerra o período de matrículas: cada oferta com pelo menos 3 alunos fica ATIVA (vai ocorrer);
-     * as demais são CANCELADAS, suas matrículas são canceladas e o Sistema de Cobranças é notificado
-     * novamente para os alunos afetados.
+     * Encerra o período de matrículas (pela secretaria ou automaticamente após a data de fim):
+     * <ol>
+     *   <li>cada oferta com pelo menos 3 alunos fica ATIVA (vai ocorrer); as demais são CANCELADAS
+     *       e as 1ª opções nelas ficam como DISCIPLINA_CANCELADA;</li>
+     *   <li>as alternativas em reserva são processadas por ordem de inscrição: cada uma substitui uma
+     *       1ª opção cancelada do aluno, se a disciplina alternativa estiver ATIVA e tiver vaga;
+     *       as que não forem usadas ficam como ALTERNATIVA_NAO_UTILIZADA;</li>
+     *   <li>o Sistema de Cobranças é notificado novamente para os alunos afetados.</li>
+     * </ol>
      */
     public EncerramentoResponse encerrarMatriculas(String id) {
         Curriculo curriculo = buscar(id);
         curriculo.encerrarMatriculas();
 
         List<Oferta> ofertas = ofertaRepository.findByCurriculoId(id);
+        Map<String, Oferta> ofertaPorId = new HashMap<>();
+        ofertas.forEach(o -> ofertaPorId.put(o.getId(), o));
         Set<String> alunosAfetados = new HashSet<>();
+        Map<String, Integer> primeirasOpcoesPerdidas = new HashMap<>();
         int ativas = 0;
         int canceladas = 0;
         int matriculasCanceladas = 0;
 
+        // 1. Consolidação das ofertas (contam apenas as matrículas efetivas: 1ª opções).
         for (Oferta oferta : ofertas) {
             oferta.consolidar();
             if (oferta.getStatus() == StatusOferta.ATIVA) {
@@ -147,17 +160,47 @@ public class CurriculoService {
             for (Matricula m : matriculas) {
                 m.cancelarPorDisciplinaCancelada();
                 alunosAfetados.add(m.getAlunoId());
+                primeirasOpcoesPerdidas.merge(m.getAlunoId(), 1, Integer::sum);
             }
             matriculasCanceladas += matriculas.size();
             matriculaRepository.saveAll(matriculas);
         }
+
+        // 2. Alternativas substituem as 1ª opções canceladas, por ordem de inscrição.
+        int alternativasUtilizadas = 0;
+        List<Matricula> reservas = matriculaRepository
+                .findByCurriculoIdAndStatusOrderByDataMatriculaAsc(id, StatusMatricula.RESERVA);
+        for (Matricula alternativa : reservas) {
+            String alunoId = alternativa.getAlunoId();
+            int pendentes = primeirasOpcoesPerdidas.getOrDefault(alunoId, 0);
+            Oferta oferta = ofertaPorId.get(alternativa.getOfertaId());
+            if (pendentes > 0 && oferta != null && oferta.possuiVagaParaAlternativa()) {
+                oferta.alocarAlternativa();
+                alternativa.efetivarAlternativa();
+                primeirasOpcoesPerdidas.put(alunoId, pendentes - 1);
+                alunosAfetados.add(alunoId);
+                alternativasUtilizadas++;
+            } else {
+                alternativa.descartarAlternativa();
+            }
+        }
+        matriculaRepository.saveAll(reservas);
         ofertaRepository.saveAll(ofertas);
         Curriculo salvo = curriculoRepository.save(curriculo);
 
+        // 3. Cobranças refletem o resultado final do semestre.
         alunoRepository.findAllById(alunosAfetados)
                 .forEach(aluno -> matriculaService.notificarSistemaCobrancas(aluno, salvo));
 
-        return new EncerramentoResponse(salvo, ativas, canceladas, matriculasCanceladas);
+        return new EncerramentoResponse(salvo, ativas, canceladas, matriculasCanceladas,
+                alternativasUtilizadas, reservas.size() - alternativasUtilizadas);
+    }
+
+    /** Currículos com matrículas abertas cuja data de fim do período já passou. */
+    public List<Curriculo> listarComPeriodoExpirado(LocalDate hoje) {
+        return curriculoRepository.findByStatus(StatusCurriculo.MATRICULAS_ABERTAS).stream()
+                .filter(c -> c.periodoExpirado(hoje))
+                .toList();
     }
 
     public List<OfertaResponse> listarOfertas(String curriculoId) {

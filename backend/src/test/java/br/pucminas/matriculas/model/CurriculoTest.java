@@ -33,6 +33,17 @@ class CurriculoTest {
     }
 
     @Test
+    void periodoExpiraDepoisDaDataDeFim() {
+        Curriculo curriculo = new Curriculo("2027/1", new PeriodoMatricula(inicio, fim));
+        curriculo.abrirMatriculas();
+        assertFalse(curriculo.periodoExpirado(fim), "no último dia ainda está aberto");
+        assertTrue(curriculo.periodoExpirado(fim.plusDays(1)));
+
+        curriculo.encerrarMatriculas();
+        assertFalse(curriculo.periodoExpirado(fim.plusDays(1)), "já encerrado não expira de novo");
+    }
+
+    @Test
     void naoEncerraCurriculoQueNaoFoiAberto() {
         Curriculo curriculo = new Curriculo("2027/1", new PeriodoMatricula(inicio, fim));
         assertThrows(RegraNegocioException.class, curriculo::encerrarMatriculas);
